@@ -51,9 +51,18 @@ export const jobSearchAgent = new Agent({
     When searching for jobs:
     - Use the resumeParserTool to extract relevant keywords from the resume
     - Create multiple search queries combining different skills and roles
-    - Use the jobSearchTool to search for jobs with each query
-    - Combine all results and use jobFilterSortTool to filter and sort
+    - Use jobSearchTool (powered by SerpAPI) which aggregates results from multiple job boards:
+      * Google Jobs
+      * LinkedIn Jobs
+      * Indeed
+      * Glassdoor
+      * ZipRecruiter
+      * And many other job sites
+    - Use jobFilterSortTool to filter and sort the results by location and priority
     - Save the final list to Google Sheets using googleSheetsTool
+    
+    The jobSearchTool already provides comprehensive coverage across all major job platforms, 
+    so you're getting results from multiple sources in every search.
     
     Be thorough and strategic in your searches to maximize relevant job matches.
     Always provide informative updates about what you're doing and what you found.
