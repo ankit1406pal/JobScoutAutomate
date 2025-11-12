@@ -8,9 +8,9 @@ import { NonRetriableError } from "inngest";
 import { z } from "zod";
 
 import { sharedPostgresStorage } from "./storage";
-import { inngest, inngestServe } from "./inngest";
-import { exampleWorkflow } from "./workflows/exampleWorkflow"; // Replace with your own workflow
-import { exampleAgent } from "./agents/exampleAgent"; // Replace with your own agent
+import { inngest, inngestServe, registerCronWorkflow } from "./inngest";
+import { jobSearchWorkflow } from "./workflows/jobSearchWorkflow";
+import { jobSearchAgent } from "./agents/jobSearchAgent";
 
 class ProductionPinoLogger extends MastraLogger {
   protected logger: pino.Logger;
@@ -56,9 +56,13 @@ class ProductionPinoLogger extends MastraLogger {
 export const mastra = new Mastra({
   storage: sharedPostgresStorage,
   // Register your workflows here
-  workflows: {},
+  workflows: {
+    jobSearchWorkflow,
+  },
   // Register your agents here
-  agents: {},
+  agents: {
+    jobSearchAgent,
+  },
   mcpServers: {
     allTools: new MCPServer({
       name: "allTools",
@@ -237,3 +241,10 @@ if (Object.keys(mastra.getAgents()).length > 1) {
     "More than 1 agents found. Currently, more than 1 agents are not supported in the UI, since doing so will cause app state to be inconsistent.",
   );
 }
+
+// ======================================================================
+// Time-Based Trigger Configuration
+// ======================================================================
+// Schedule the job search workflow to run every 2-3 days
+// Cron expression: "0 0 */3 * *" means run at midnight every 3 days
+registerCronWorkflow("0 0 */3 * *", jobSearchWorkflow);
